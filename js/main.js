@@ -1,0 +1,235 @@
+/* Leesh site — builds the pieces that come from settings.js.
+   You shouldn't need to edit this file. */
+(function () {
+  "use strict";
+  var S = window.LEESH || {};
+  var links = S.links || {};
+
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function el(tag, attrs, children) {
+    var n = document.createElement(tag);
+    if (attrs) Object.keys(attrs).forEach(function (k) {
+      if (k === "text") n.textContent = attrs[k];
+      else if (k === "html") n.innerHTML = attrs[k];
+      else if (k.indexOf("on") === 0) n.addEventListener(k.slice(2), attrs[k]);
+      else n.setAttribute(k, attrs[k]);
+    });
+    (children || []).forEach(function (c) { if (c) n.appendChild(c); });
+    return n;
+  }
+  function fmt(t) {
+    if (!isFinite(t) || t < 0) t = 0;
+    var m = Math.floor(t / 60), s = Math.floor(t % 60);
+    return m + ":" + (s < 10 ? "0" : "") + s;
+  }
+
+  /* ---------- menu (mobile) ---------- */
+  var toggle = $(".menu-toggle"), nav = $(".site-nav");
+  if (toggle && nav) {
+    toggle.addEventListener("click", function () {
+      var open = nav.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
+
+  /* ---------- photo ---------- */
+  $all("[data-photo]").forEach(function (img) { if (S.photo) img.src = S.photo; });
+
+  /* ---------- social links ---------- */
+  var ICONS = {
+    spotify: '<path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm4.6 14.4a.62.62 0 0 1-.86.2c-2.35-1.43-5.3-1.76-8.79-.96a.62.62 0 1 1-.28-1.21c3.81-.87 7.08-.5 9.72 1.12.3.18.39.56.2.85Zm1.22-2.73a.78.78 0 0 1-1.07.26c-2.69-1.65-6.79-2.13-9.97-1.17a.78.78 0 1 1-.45-1.49c3.63-1.1 8.15-.57 11.23 1.33.37.22.48.7.26 1.07Zm.1-2.84C14.7 8.92 9.38 8.74 6.3 9.68a.94.94 0 1 1-.54-1.8c3.53-1.07 9.4-.86 13.12 1.34a.94.94 0 0 1-.96 1.61Z"/>',
+    instagram: '<path d="M12 7.3a4.7 4.7 0 1 0 0 9.4 4.7 4.7 0 0 0 0-9.4Zm0 7.8a3.1 3.1 0 1 1 0-6.2 3.1 3.1 0 0 1 0 6.2Zm6-8a1.1 1.1 0 1 1-2.2 0 1.1 1.1 0 0 1 2.2 0ZM12 3.6c2.7 0 3 0 4.1.06 2.75.12 4.03 1.43 4.15 4.15.05 1.06.06 1.38.06 4.08s0 3.03-.06 4.08c-.12 2.72-1.4 4.03-4.15 4.15-1.06.05-1.38.06-4.1.06s-3.03 0-4.09-.06c-2.76-.12-4.03-1.44-4.15-4.15C3.6 15 3.6 14.7 3.6 12s0-3.02.06-4.08C3.78 5.2 5.06 3.9 7.8 3.78 8.97 3.61 9.29 3.6 12 3.6ZM12 2c-2.72 0-3.06 0-4.12.06C4.24 2.23 2.23 4.24 2.06 7.88 2 8.94 2 9.28 2 12s0 3.06.06 4.12c.17 3.63 2.18 5.65 5.82 5.82C8.94 22 9.28 22 12 22s3.06 0 4.12-.06c3.63-.17 5.65-2.18 5.82-5.82.05-1.06.06-1.4.06-4.12s0-3.06-.06-4.12c-.16-3.63-2.18-5.65-5.82-5.82C15.06 2 14.72 2 12 2Z"/>',
+    tiktok: '<path d="M16.6 2h-3.3v13.2a2.86 2.86 0 1 1-2.02-2.73V9.1a6.2 6.2 0 1 0 5.32 6.13V8.6a7.9 7.9 0 0 0 4.4 1.34V6.62A4.43 4.43 0 0 1 16.6 2Z"/>',
+    threads: '<path d="M16.9 11.2c-.1-.05-.2-.1-.3-.14-.18-3.2-1.93-5.04-4.87-5.06h-.04c-1.76 0-3.22.75-4.12 2.11l1.62 1.1c.67-1.02 1.73-1.24 2.5-1.24h.03c.97 0 1.7.29 2.17.84.35.4.58.95.7 1.65a12.5 12.5 0 0 0-2.81-.14c-2.83.17-4.65 1.82-4.53 4.1.06 1.16.64 2.15 1.62 2.8.83.55 1.9.82 3.01.76 1.47-.08 2.62-.64 3.42-1.66.61-.78 1-1.78 1.16-3.04.7.42 1.22.98 1.5 1.65.5 1.14.52 3.02-1.01 4.55-1.34 1.34-2.96 1.92-5.4 1.94-2.7-.02-4.75-.89-6.08-2.58-1.25-1.59-1.9-3.88-1.92-6.81.02-2.93.67-5.22 1.92-6.81 1.33-1.7 3.38-2.56 6.08-2.58 2.73.02 4.81.89 6.19 2.6.67.83 1.18 1.88 1.52 3.1l1.9-.5c-.4-1.5-1.04-2.79-1.92-3.87C17.47 2.17 14.9 1.02 11.6 1h-.01C8.29 1.02 5.76 2.18 4.07 4.33 2.56 6.25 1.79 8.92 1.76 12.27v.02c.03 3.35.8 6.02 2.31 7.94 1.69 2.15 4.22 3.31 7.51 3.33h.01c2.93-.02 4.99-.79 6.7-2.49 2.23-2.23 2.16-5.02 1.43-6.73-.53-1.22-1.53-2.22-2.9-2.88h.08Zm-5.06 4.76c-1.23.07-2.5-.48-2.57-1.66-.05-.87.62-1.85 2.65-1.96l.7-.02c.73 0 1.42.07 2.04.2-.23 2.9-1.6 3.37-2.82 3.44Z"/>',
+    youtube: '<path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2C.5 9.1.5 12 .5 12s0 2.9.5 4.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1c.5-1.9.5-4.8.5-4.8s0-2.9-.5-4.8ZM9.7 15.5v-7l6 3.5-6 3.5Z"/>',
+    email: '<path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Zm1 2.2V17h16V7.2l-8 5.3-8-5.3ZM5.6 7 12 11.2 18.4 7H5.6Z"/>'
+  };
+  var NAMES = { spotify: "Spotify", instagram: "Instagram", tiktok: "TikTok", threads: "Threads", youtube: "YouTube", email: "Email" };
+
+  function socialLink(key, href) {
+    var a = el("a", { href: href, class: "social", "aria-label": NAMES[key] });
+    if (key !== "email") { a.target = "_blank"; a.rel = "noopener"; }
+    a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[key] + '</svg><span>' + NAMES[key] + '</span>';
+    return a;
+  }
+  $all("[data-socials]").forEach(function (box) {
+    ["spotify", "instagram", "tiktok", "threads", "youtube"].forEach(function (k) {
+      if (links[k]) box.appendChild(socialLink(k, links[k]));
+    });
+    if (box.hasAttribute("data-with-email") && S.email) box.appendChild(socialLink("email", "mailto:" + S.email));
+  });
+  $all("[data-email]").forEach(function (a) { a.href = "mailto:" + S.email; a.textContent = S.email; });
+  $all("[data-link]").forEach(function (a) {
+    var k = a.getAttribute("data-link");
+    if (links[k]) a.href = links[k]; else a.hidden = true;
+  });
+  $all("[data-year]").forEach(function (n) { n.textContent = new Date().getFullYear(); });
+
+  /* ---------- the player ---------- */
+  var audio = null, bar = null, current = null, rows = [];
+
+  function buildBar() {
+    if (bar) return;
+    audio = new Audio();
+    audio.preload = "none";
+    bar = el("div", { class: "player", role: "region", "aria-label": "music player", hidden: "" });
+    bar.innerHTML =
+      '<button class="pbtn" type="button" aria-label="play"><span class="ico-play"></span></button>' +
+      '<div class="pmeta"><div class="ptitle"></div>' +
+      '<div class="ptrack"><span class="ptime">0:00</span>' +
+      '<input class="pseek" type="range" min="0" max="100" step="0.1" value="0" aria-label="seek">' +
+      '<span class="pdur">0:00</span></div></div>';
+    document.body.appendChild(bar);
+    var btn = $(".pbtn", bar), seek = $(".pseek", bar);
+    btn.addEventListener("click", function () { audio.paused ? audio.play() : audio.pause(); });
+    seek.addEventListener("input", function () {
+      if (audio.duration) audio.currentTime = (seek.value / 100) * audio.duration;
+    });
+    audio.addEventListener("timeupdate", function () {
+      $(".ptime", bar).textContent = fmt(audio.currentTime);
+      if (audio.duration) seek.value = (audio.currentTime / audio.duration) * 100;
+      seek.style.setProperty("--p", seek.value + "%");
+    });
+    audio.addEventListener("loadedmetadata", function () { $(".pdur", bar).textContent = fmt(audio.duration); });
+    audio.addEventListener("play", sync);
+    audio.addEventListener("pause", sync);
+    audio.addEventListener("ended", function () {
+      var i = rows.indexOf(current);
+      var next = rows.slice(i + 1).filter(function (r) { return r.ready; })[0];
+      if (next) start(next); else sync();
+    });
+    audio.addEventListener("error", function () {
+      if (current) { markMissing(current); }
+      sync();
+    });
+  }
+
+  function sync() {
+    var playing = audio && !audio.paused;
+    if (bar) {
+      $(".pbtn", bar).setAttribute("aria-label", playing ? "pause" : "play");
+      $(".pbtn span", bar).className = playing ? "ico-pause" : "ico-play";
+    }
+    rows.forEach(function (r) {
+      var on = r === current && playing;
+      r.node.classList.toggle("is-playing", on);
+      r.btn.setAttribute("aria-label", (on ? "pause " : "play ") + r.title);
+      $("span", r.btn).className = on ? "ico-pause" : "ico-play";
+    });
+  }
+
+  function start(r) {
+    buildBar();
+    if (current !== r) {
+      current = r;
+      audio.src = r.file;
+      $(".ptitle", bar).textContent = r.title;
+      $(".pdur", bar).textContent = "0:00";
+    }
+    bar.hidden = false;
+    document.body.classList.add("has-player");
+    var p = audio.play();
+    if (p && p.catch) p.catch(function () { sync(); });
+  }
+
+  function markMissing(r) {
+    r.ready = false;
+    r.node.classList.add("is-missing");
+    r.btn.disabled = true;
+    var note = $(".track-note", r.node);
+    if (note) note.textContent = "audio coming soon";
+  }
+
+  function trackRow(song, n) {
+    var btn = el("button", { class: "tbtn", type: "button", "aria-label": "play " + song.title }, [el("span", { class: "ico-play" })]);
+    var node = el("li", { class: "track" }, [
+      btn,
+      el("div", { class: "track-info" }, [
+        el("div", { class: "track-title", text: song.title }),
+        el("div", { class: "track-note", text: n ? "single · free to stream" : "" })
+      ])
+    ]);
+    var r = { title: song.title, file: song.file, node: node, btn: btn, ready: true };
+    btn.addEventListener("click", function () {
+      if (current === r && audio && !audio.paused) audio.pause(); else start(r);
+    });
+    rows.push(r);
+    // check the file is really there, so empty spots don't look broken
+    if (!song.file) markMissing(r);
+    else if (location.protocol !== "file:" && window.fetch) {
+      fetch(song.file, { method: "HEAD" }).then(function (res) { if (!res.ok) markMissing(r); }).catch(function () {});
+    }
+    return node;
+  }
+
+  /* songs list on the music page */
+  var list = $("[data-singles]");
+  if (list) {
+    (S.singles || []).forEach(function (s) { list.appendChild(trackRow(s, true)); });
+    if (!(S.singles || []).length) list.appendChild(el("li", { class: "empty", text: "songs coming soon" }));
+  }
+
+  /* newest release on the home page */
+  var nr = $("[data-newest]");
+  if (nr) {
+    var song = (S.singles || []).filter(function (s) { return s.title === S.newestRelease; })[0] || (S.singles || [])[0];
+    if (song) {
+      $(".release-title", nr).textContent = song.title;
+      var ul = $(".release-play", nr);
+      ul.appendChild(trackRow(song, false));
+      $(".track-note", ul).textContent = "tap to listen";
+    } else nr.hidden = true;
+  }
+
+  /* ---------- EP ---------- */
+  var ep = S.ep || {};
+  $all("[data-ep-title]").forEach(function (n) { n.textContent = ep.title || ""; });
+  $all("[data-ep-status]").forEach(function (n) { n.textContent = ep.status || ""; });
+  var tl = $("[data-ep-tracks]");
+  if (tl) (ep.tracks || []).forEach(function (t, i) {
+    tl.appendChild(el("li", { class: t.title ? "" : "tbd" }, [
+      el("span", { class: "num", text: String(i + 1).padStart(2, "0") }),
+      el("span", { text: t.title || "title coming soon" })
+    ]));
+  });
+  var buy = $("[data-ep-buy]");
+  if (buy) {
+    if (ep.stripeLink) {
+      buy.href = ep.stripeLink;
+      buy.textContent = "buy the EP" + (ep.price ? " · " + ep.price : "");
+      buy.classList.remove("is-disabled");
+      buy.removeAttribute("aria-disabled");
+    } else {
+      buy.removeAttribute("href");
+      buy.textContent = "buy the EP · coming soon";
+      buy.classList.add("is-disabled");
+      buy.setAttribute("aria-disabled", "true");
+    }
+  }
+
+  /* ---------- videos ---------- */
+  function ytId(url) {
+    if (!url) return "";
+    var m = url.match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/);
+    return m ? m[1] : "";
+  }
+  var vg = $("[data-videos]");
+  if (vg) (S.videos || []).forEach(function (v) {
+    var id = ytId(v.url);
+    var frame = el("div", { class: "video-frame" });
+    if (id) {
+      frame.appendChild(el("iframe", {
+        src: "https://www.youtube-nocookie.com/embed/" + id,
+        title: v.title || "Leesh video",
+        loading: "lazy",
+        allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
+        allowfullscreen: ""
+      }));
+    } else {
+      frame.classList.add("is-empty");
+      frame.appendChild(el("span", { text: "video coming soon" }));
+    }
+    vg.appendChild(el("figure", { class: "video" }, [frame, v.title ? el("figcaption", { text: v.title }) : null]));
+  });
+})();

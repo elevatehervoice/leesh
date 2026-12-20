@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Leesh</title>
+  <meta name="description" content="Leesh, singer and songwriter from the Inland Empire.">
+  <meta name="theme-color" content="#08050b">
+  <meta property="og:title" content="Leesh">
+  <meta property="og:description" content="Leesh, singer and songwriter from the Inland Empire.">
+  <meta property="og:image" content="img/leesh.jpg">
+  <link rel="icon" href="img/leesh.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="index.html">Leesh</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="menu"><span></span></button>
+      <nav class="site-nav" id="site-nav" aria-label="main">
+        <ul>
+          <li><a href="index.html" aria-current="page">home</a></li>
+          <li><a href="music.html">music</a></li>
+          <li><a href="ep.html">the EP</a></li>
+          <li><a href="videos.html">videos</a></li>
+          <li><a href="about.html">about</a></li>
+          <li><a href="about.html#contact">contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <figure class="portrait">
+          <!-- photo comes from settings.js (img/leesh.jpg) -->
+          <img data-photo src="img/leesh.jpg" alt="Leesh" width="586" height="724">
+        </figure>
+        <div class="hero-name">
+          <h1>Leesh</h1>
+
+          <div class="card" data-newest>
+            <p class="eyebrow">newest release</p>
+            <h2 class="release-title"></h2>
+            <ul class="release-play"></ul>
+            <div class="btn-row">
+              <a class="btn ghost" href="music.html">all music</a>
+              <a class="btn ghost" data-link="spotify" href="#" target="_blank" rel="noopener">spotify</a>
+            </div>
+            <p class="coming">
+              <span class="eyebrow" style="margin:0">ep</span>
+              <em data-ep-title></em>
+              <span class="muted">&middot; <span data-ep-status></span></span>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="socials" data-socials data-with-email></div>
+      <p>&copy; <span data-year></span> Leesh</p>
+      <p><a class="studio-link" href="https://elevatehervoice.github.io">ElevateHER Voice Studios</a></p>
+    </div>
+  </footer>
+
+  <script src="js/settings.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

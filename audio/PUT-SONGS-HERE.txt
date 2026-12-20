@@ -1,0 +1,3 @@
+put your song files in this folder (mp3 works best).
+the file name has to match the "file" line in js/settings.js exactly,
+for example: runnin-again.mp3
