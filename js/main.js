@@ -53,21 +53,9 @@
     a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[key] + '</svg><span>' + NAMES[key] + '</span>';
     return a;
   }
-  $all("[data-socials]").forEach(function (box) {
-    ["spotify", "instagram", "tiktok", "threads", "youtube"].forEach(function (k) {
-      if (links[k]) box.appendChild(socialLink(k, links[k]));
-    });
-    if (box.hasAttribute("data-with-email") && S.email) box.appendChild(socialLink("email", "mailto:" + S.email));
-  });
-  $all("[data-email]").forEach(function (a) { a.href = "mailto:" + S.email; a.textContent = S.email; });
-  $all("[data-link]").forEach(function (a) {
-    var k = a.getAttribute("data-link");
-    if (links[k]) a.href = links[k]; else a.hidden = true;
-  });
-  $all("[data-year]").forEach(function (n) { n.textContent = new Date().getFullYear(); });
 
-  /* ---------- the player ---------- */
-  var audio = null, bar = null, current = null, rows = [];
+  /* ---------- the player (lives at the bottom, stays while you browse) ---------- */
+  var audio = null, bar = null, currentFile = "", currentTitle = "", rows = [];
 
   function buildBar() {
     if (bar) return;
@@ -95,12 +83,13 @@
     audio.addEventListener("play", sync);
     audio.addEventListener("pause", sync);
     audio.addEventListener("ended", function () {
-      var i = rows.indexOf(current);
+      var i = -1;
+      rows.forEach(function (r, n) { if (r.file === currentFile) i = n; });
       var next = rows.slice(i + 1).filter(function (r) { return r.ready; })[0];
-      if (next) start(next); else sync();
+      if (i > -1 && next) start(next); else sync();
     });
     audio.addEventListener("error", function () {
-      if (current) { markMissing(current); }
+      rows.forEach(function (r) { if (r.file === currentFile) markMissing(r); });
       sync();
     });
   }
@@ -112,7 +101,7 @@
       $(".pbtn span", bar).className = playing ? "ico-pause" : "ico-play";
     }
     rows.forEach(function (r) {
-      var on = r === current && playing;
+      var on = r.file === currentFile && playing;
       r.node.classList.toggle("is-playing", on);
       r.btn.setAttribute("aria-label", (on ? "pause " : "play ") + r.title);
       $("span", r.btn).className = on ? "ico-pause" : "ico-play";
@@ -121,8 +110,9 @@
 
   function start(r) {
     buildBar();
-    if (current !== r) {
-      current = r;
+    if (currentFile !== r.file) {
+      currentFile = r.file;
+      currentTitle = r.title;
       audio.src = r.file;
       $(".ptitle", bar).textContent = r.title;
       $(".pdur", bar).textContent = "0:00";
@@ -152,84 +142,180 @@
     ]);
     var r = { title: song.title, file: song.file, node: node, btn: btn, ready: true };
     btn.addEventListener("click", function () {
-      if (current === r && audio && !audio.paused) audio.pause(); else start(r);
+      if (currentFile === r.file && audio && !audio.paused) audio.pause(); else start(r);
     });
     rows.push(r);
     // check the file is really there, so empty spots don't look broken
     if (!song.file) markMissing(r);
     else if (location.protocol !== "file:" && window.fetch) {
-      fetch(song.file, { method: "HEAD" }).then(function (res) { if (!res.ok) markMissing(r); }).catch(function () {});
+      fetch(song.file, { method: "HEAD", cache: "no-store" }).then(function (res) { if (!res.ok) markMissing(r); }).catch(function () {});
     }
     return node;
   }
 
-  /* songs list on the music page */
-  var list = $("[data-singles]");
-  if (list) {
-    (S.singles || []).forEach(function (s) { list.appendChild(trackRow(s, true)); });
-    if (!(S.singles || []).length) list.appendChild(el("li", { class: "empty", text: "songs coming soon" }));
-  }
-
-  /* newest release on the home page */
-  var nr = $("[data-newest]");
-  if (nr) {
-    var song = (S.singles || []).filter(function (s) { return s.title === S.newestRelease; })[0] || (S.singles || [])[0];
-    if (song) {
-      $(".release-title", nr).textContent = song.title;
-      var ul = $(".release-play", nr);
-      ul.appendChild(trackRow(song, false));
-      $(".track-note", ul).textContent = "tap to listen";
-    } else nr.hidden = true;
-  }
-
-  /* ---------- EP ---------- */
-  var ep = S.ep || {};
-  $all("[data-ep-title]").forEach(function (n) { n.textContent = ep.title || ""; });
-  $all("[data-ep-status]").forEach(function (n) { n.textContent = ep.status || ""; });
-  var tl = $("[data-ep-tracks]");
-  if (tl) (ep.tracks || []).forEach(function (t, i) {
-    tl.appendChild(el("li", { class: t.title ? "" : "tbd" }, [
-      el("span", { class: "num", text: String(i + 1).padStart(2, "0") }),
-      el("span", { text: t.title || "title coming soon" })
-    ]));
-  });
-  var buy = $("[data-ep-buy]");
-  if (buy) {
-    if (ep.stripeLink) {
-      buy.href = ep.stripeLink;
-      buy.textContent = "buy the EP" + (ep.price ? " · " + ep.price : "");
-      buy.classList.remove("is-disabled");
-      buy.removeAttribute("aria-disabled");
-    } else {
-      buy.removeAttribute("href");
-      buy.textContent = "buy the EP · coming soon";
-      buy.classList.add("is-disabled");
-      buy.setAttribute("aria-disabled", "true");
-    }
-  }
-
-  /* ---------- videos ---------- */
   function ytId(url) {
     if (!url) return "";
     var m = url.match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/);
     return m ? m[1] : "";
   }
-  var vg = $("[data-videos]");
-  if (vg) (S.videos || []).forEach(function (v) {
-    var id = ytId(v.url);
-    var frame = el("div", { class: "video-frame" });
-    if (id) {
-      frame.appendChild(el("iframe", {
-        src: "https://www.youtube-nocookie.com/embed/" + id,
-        title: v.title || "Leesh video",
-        loading: "lazy",
-        allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
-        allowfullscreen: ""
-      }));
-    } else {
-      frame.classList.add("is-empty");
-      frame.appendChild(el("span", { text: "video coming soon" }));
+
+  /* ---------- fill in a page from settings.js ---------- */
+  function render(root) {
+    rows = [];
+
+    $all("[data-photo]", root).forEach(function (img) { if (S.photo) img.src = S.photo; });
+
+    $all("[data-socials]", root).forEach(function (box) {
+      box.innerHTML = "";
+      ["spotify", "instagram", "tiktok", "threads", "youtube"].forEach(function (k) {
+        if (links[k]) box.appendChild(socialLink(k, links[k]));
+      });
+      if (box.hasAttribute("data-with-email") && S.email) box.appendChild(socialLink("email", "mailto:" + S.email));
+    });
+    $all("[data-email]", root).forEach(function (a) { a.href = "mailto:" + S.email; a.textContent = S.email; });
+    $all("[data-link]", root).forEach(function (a) {
+      var k = a.getAttribute("data-link");
+      if (links[k]) a.href = links[k]; else a.hidden = true;
+    });
+    $all("[data-year]", root).forEach(function (n) { n.textContent = new Date().getFullYear(); });
+
+    /* songs list on the music page */
+    var list = $("[data-singles]", root);
+    if (list) {
+      (S.singles || []).forEach(function (s) { list.appendChild(trackRow(s, true)); });
+      if (!(S.singles || []).length) list.appendChild(el("li", { class: "empty", text: "songs coming soon" }));
     }
-    vg.appendChild(el("figure", { class: "video" }, [frame, v.title ? el("figcaption", { text: v.title }) : null]));
-  });
+
+    /* newest release on the home page */
+    var nr = $("[data-newest]", root);
+    if (nr) {
+      var song = (S.singles || []).filter(function (s) { return s.title === S.newestRelease; })[0] || (S.singles || [])[0];
+      if (song) {
+        $(".release-title", nr).textContent = song.title;
+        var ul = $(".release-play", nr);
+        ul.appendChild(trackRow(song, false));
+        $(".track-note", ul).textContent = "tap to listen";
+      } else nr.hidden = true;
+    }
+
+    /* the EP */
+    var ep = S.ep || {};
+    $all("[data-ep-title]", root).forEach(function (n) { n.textContent = ep.title || ""; });
+    $all("[data-ep-status]", root).forEach(function (n) { n.textContent = ep.status || ""; });
+    var tl = $("[data-ep-tracks]", root);
+    if (tl) (ep.tracks || []).forEach(function (t, i) {
+      tl.appendChild(el("li", { class: t.title ? "" : "tbd" }, [
+        el("span", { class: "num", text: String(i + 1).padStart(2, "0") }),
+        el("span", { text: t.title || "title coming soon" })
+      ]));
+    });
+    var buy = $("[data-ep-buy]", root);
+    if (buy) {
+      if (ep.stripeLink) {
+        buy.href = ep.stripeLink;
+        buy.textContent = "buy the EP" + (ep.price ? " · " + ep.price : "");
+        buy.classList.remove("is-disabled");
+        buy.removeAttribute("aria-disabled");
+      } else {
+        buy.removeAttribute("href");
+        buy.textContent = "buy the EP · coming soon";
+        buy.classList.add("is-disabled");
+        buy.setAttribute("aria-disabled", "true");
+      }
+    }
+
+    /* videos */
+    var vg = $("[data-videos]", root);
+    if (vg) (S.videos || []).forEach(function (v) {
+      var id = ytId(v.url);
+      var frame = el("div", { class: "video-frame" });
+      if (id) {
+        frame.appendChild(el("iframe", {
+          src: "https://www.youtube-nocookie.com/embed/" + id,
+          title: v.title || "Leesh video",
+          loading: "lazy",
+          allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
+          allowfullscreen: ""
+        }));
+      } else {
+        frame.classList.add("is-empty");
+        frame.appendChild(el("span", { text: "video coming soon" }));
+      }
+      vg.appendChild(el("figure", { class: "video" }, [frame, v.title ? el("figcaption", { text: v.title }) : null]));
+    });
+
+    sync();
+  }
+
+  render(document);
+
+  /* ---------- keep the music playing between pages ----------
+     Links inside the site swap just the middle of the page instead of
+     loading a whole new page, so the player at the bottom never stops.
+     If anything goes wrong, the link just opens the normal way.        */
+  var supported = window.fetch && window.history && history.pushState && window.DOMParser && location.protocol !== "file:";
+
+  function sameSitePage(a) {
+    if (!a || a.target === "_blank" || a.hasAttribute("download")) return false;
+    var href = a.getAttribute("href");
+    if (!href || href.charAt(0) === "#" || /^(mailto:|tel:)/.test(href)) return false;
+    var url = new URL(a.href, location.href);
+    if (url.origin !== location.origin) return false;
+    var here = location.pathname.replace(/[^/]*$/, "");
+    if (url.pathname.indexOf(here) !== 0) return false;          // stay inside this site's folder
+    if (!/(\/|\.html)$/.test(url.pathname)) return false;       // only pages, not files
+    if (/ep-download/.test(url.pathname)) return false;         // download page always opens fully
+    return url;
+  }
+
+  function closeMenu() {
+    if (nav) nav.classList.remove("open");
+    if (toggle) toggle.setAttribute("aria-expanded", "false");
+  }
+
+  function setCurrentNav(url) {
+    var file = url.pathname.split("/").pop() || "index.html";
+    $all(".site-nav a").forEach(function (a) {
+      var h = a.getAttribute("href");
+      if (h === file) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+  }
+
+  function go(url, push) {
+    var target = url.href;
+    fetch(url.pathname + url.search, { cache: "no-cache" }).then(function (res) {
+      if (!res.ok) throw new Error("bad");
+      return res.text();
+    }).then(function (html) {
+      var doc = new DOMParser().parseFromString(html, "text/html");
+      var newMain = doc.querySelector("main"), oldMain = $("main");
+      if (!newMain || !oldMain) throw new Error("no main");
+      oldMain.replaceWith(newMain);
+      document.title = doc.title;
+      if (push) history.pushState({}, "", target);
+      setCurrentNav(url);
+      closeMenu();
+      render(newMain);
+      var spot = url.hash && document.getElementById(url.hash.slice(1));
+      if (spot) spot.scrollIntoView(); else window.scrollTo(0, 0);
+    }).catch(function () { location.href = target; });
+  }
+
+  if (supported) {
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      var a = e.target.closest && e.target.closest("a");
+      var url = sameSitePage(a);
+      if (!url) return;
+      e.preventDefault();
+      if (url.pathname === location.pathname && url.search === location.search) {
+        closeMenu();
+        var spot = url.hash && document.getElementById(url.hash.slice(1));
+        if (spot) { history.pushState({}, "", url.href); spot.scrollIntoView(); } else window.scrollTo(0, 0);
+        return;
+      }
+      go(url, true);
+    });
+    window.addEventListener("popstate", function () { go(new URL(location.href), false); });
+  }
 })();
