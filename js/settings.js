@@ -74,8 +74,11 @@ window.LEESH = {
      Empty spots show as "video coming soon".
      Add more by copying a { ... } line.                               */
   videos: [
-    { title: "", url: "" },
-    { title: "", url: "" },
-    { title: "", url: "" }
+    { title: "", url: "https://youtu.be/zRvOw8E-UXM" },
+    { title: "", url: "https://youtu.be/n3I2JKCOxac" },
+    { title: "", url: "https://youtu.be/iFWdk9WHyQA" },
+    { title: "", url: "https://youtu.be/eamjo_QbMRg" },
+    { title: "", url: "https://youtu.be/z8VEBufV7JE" },
+    { title: "", url: "https://youtu.be/gMHLooAkYv0" }
   ]
 };
