@@ -81,6 +81,7 @@
     });
     audio.addEventListener("loadedmetadata", function () { $(".pdur", bar).textContent = fmt(audio.duration); });
     audio.addEventListener("play", sync);
+    audio.addEventListener("play", pauseVideos);
     audio.addEventListener("pause", sync);
     audio.addEventListener("ended", function () {
       var i = -1;
@@ -231,7 +232,8 @@
       var frame = el("div", { class: "video-frame" });
       if (id) {
         frame.appendChild(el("iframe", {
-          src: "https://www.youtube-nocookie.com/embed/" + id,
+          onload: listenToVideo,
+          src: "https://www.youtube-nocookie.com/embed/" + id + "?enablejsapi=1&rel=0&origin=" + encodeURIComponent(location.origin),
           title: v.title || "Leesh video",
           loading: "lazy",
           allow: "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture",
@@ -245,6 +247,30 @@
     });
 
     sync();
+  }
+
+  /* ---------- song and videos take turns ----------
+     When a YouTube video starts, the song pauses.
+     When the song starts, any playing video pauses.                    */
+  function listenToVideo(e) {
+    var f = e.target;
+    function hello() {
+      try { f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: "leesh", channel: "widget" }), "*"); } catch (err) {}
+    }
+    hello(); setTimeout(hello, 1000); setTimeout(hello, 3000);
+  }
+  window.addEventListener("message", function (e) {
+    if (!/^https:\/\/(www\.)?youtube(-nocookie)?\.com$/.test(e.origin)) return;
+    var d = e.data;
+    if (typeof d === "string") { try { d = JSON.parse(d); } catch (err) { return; } }
+    if (!d) return;
+    var state = d.event === "onStateChange" ? d.info : (d.event === "infoDelivery" && d.info ? d.info.playerState : null);
+    if ((state === 1 || state === 3) && audio && !audio.paused) audio.pause();   // 1 = playing, 3 = buffering
+  });
+  function pauseVideos() {
+    $all(".video-frame iframe").forEach(function (f) {
+      try { f.contentWindow.postMessage(JSON.stringify({ event: "command", func: "pauseVideo", args: [] }), "*"); } catch (err) {}
+    });
   }
 
   render(document);
