@@ -29,9 +29,9 @@ After you save (GitHub calls it **Commit changes**), the site updates in about 1
 
 ## Add your song audio
 
-1. Name your file with no spaces, all lowercase, for example `runnin-again.mp3`.
+1. Name your file with no spaces, all lowercase, for example `runnin-again.m4a` (m4a or mp3 both work).
 2. Upload it into the **`audio`** folder (see "Upload a file" above).
-3. In `js/settings.js`, under `singles`, make sure `file:` says `"audio/runnin-again.mp3"`.
+3. In `js/settings.js`, under `singles`, make sure `file:` says `"audio/runnin-again.m4a"`.
 
 Until the file is there, the song shows "audio coming soon" and can't be tapped.
 

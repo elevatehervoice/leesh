@@ -28,14 +28,14 @@ window.LEESH = {
   },
 
   /* ---------- SINGLES (free to stream) ----------
-     1. Upload the song file into the "audio" folder (mp3 works best).
+     1. Upload the song file into the "audio" folder (mp3 or m4a both work).
      2. Make sure "file" below matches the file name exactly.
      To add another single, copy one { ... } block, paste it under,
      and put a comma between blocks. The newest one goes FIRST.        */
   singles: [
     {
       title: "runnin' again",
-      file:  "audio/runnin-again.mp3"
+      file:  "audio/runnin-again.m4a"
     }
   ],
 
