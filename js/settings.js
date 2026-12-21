@@ -20,7 +20,7 @@ window.LEESH = {
      Paste a new link between the quotes to change it everywhere.
      Leave a link empty ("") and its button disappears.                */
   links: {
-    spotify:   "https://open.spotify.com/artist/6JE0Kt6jrGrx7h9U7cd7um",
+    spotify:   "",   // off for now. paste your Spotify artist link here to bring the button back
     instagram: "https://www.instagram.com/elevate.hervoice",
     tiktok:    "https://www.tiktok.com/@elevate.hervoice",
     threads:   "https://www.threads.net/@the.girlinthesong",
