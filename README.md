@@ -101,7 +101,7 @@ a service like Payhip, Gumroad or Bandcamp can handle payment + delivery for you
 ## Bio and contact
 
 - Bio: edit the words in **`about.html`** (look for `YOUR BIO`).
-- Email: change `email:` in `js/settings.js`.
+- Contact page: the words are in **`contact.html`**. Email: change `email:` in `js/settings.js`.
 
 ## Custom domain later (like leeshmusic.com)
 

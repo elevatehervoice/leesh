@@ -344,3 +344,5 @@ main { display: block; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 .tracks .tbtn { margin-left: 7px; }
+.contact-page { padding: 5rem 0 4rem; }
+@media (min-width: 900px) { .contact-page { padding: 8rem 0 6rem; } }

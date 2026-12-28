@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Contact · Leesh</title>
+  <meta name="description" content="Contact Leesh: features, bookings, or just to say hey.">
+  <meta name="theme-color" content="#08050b">
+  <meta property="og:title" content="Contact · Leesh">
+  <meta property="og:description" content="Contact Leesh: features, bookings, or just to say hey.">
+  <meta property="og:image" content="img/leesh.jpg">
+  <link rel="icon" href="img/leesh.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=4">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="logo" href="index.html">Leesh</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="menu"><span></span></button>
+      <nav class="site-nav" id="site-nav" aria-label="main">
+        <ul>
+          <li><a href="index.html">home</a></li>
+          <li><a href="music.html">music</a></li>
+          <li><a href="ep.html">the EP</a></li>
+          <li><a href="videos.html">videos</a></li>
+          <li><a href="about.html">about</a></li>
+          <li><a href="contact.html" aria-current="page">contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section contact contact-page" id="contact">
+      <div class="wrap">
+        <p class="eyebrow">contact</p>
+        <p class="lead">features, bookings, or just to say hey</p>
+        <a class="email" data-email href="mailto:elevatehervoicestudios@gmail.com">elevatehervoicestudios@gmail.com</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <div class="socials" data-socials data-with-email></div>
+      <p>&copy; <span data-year></span> Leesh</p>
+      <p><a class="studio-link" href="https://elevatehervoice.github.io">ElevateHER Voice Studios</a></p>
+    </div>
+  </footer>
+
+  <!-- loads the newest settings every visit, so your edits show right away -->
+  <script>
+    ["js/settings.js", "js/main.js"].forEach(function (src) {
+      var s = document.createElement("script");
+      s.src = src + "?t=" + Date.now();
+      s.async = false;
+      document.body.appendChild(s);
+    });
+  </script>
+</body>
+</html>
