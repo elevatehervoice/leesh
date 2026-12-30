@@ -189,6 +189,23 @@
     });
     $all("[data-year]", root).forEach(function (n) { n.textContent = new Date().getFullYear(); });
 
+    /* photo wall on the about page */
+    var wallBox = $("[data-photo-wall]", root), wall = $("[data-wall]", root);
+    var shots = (S.wall || []).filter(function (w) { return w && w.file; });
+    if (wallBox && wall && shots.length) {
+      wall.innerHTML = "";
+      shots.forEach(function (w, i) {
+        var img = el("img", { src: w.file, alt: w.caption || "Leesh, along the way", loading: "lazy" });
+        var fig = el("figure", { class: "snap", style: "--tilt:" + ((i % 2 ? 1 : -1) * (1.2 + (i % 3) * .7)) + "deg" }, [
+          el("button", { type: "button", class: "snap-open", "aria-label": "see this photo bigger" + (w.caption ? ": " + w.caption : "") }, [img]),
+          w.caption ? el("figcaption", { text: w.caption }) : null
+        ]);
+        $(".snap-open", fig).addEventListener("click", function () { openPhoto(w); });
+        wall.appendChild(fig);
+      });
+      wallBox.hidden = false;
+    }
+
     /* songs list on the music page */
     var list = $("[data-singles]", root);
     if (list) {
@@ -257,6 +274,21 @@
 
     sync();
     reveal(root);
+  }
+
+  /* ---------- a photo, bigger ---------- */
+  function openPhoto(w) {
+    var d = el("dialog", { class: "photo-big", "aria-label": w.caption || "photo" }, [
+      el("img", { src: w.file, alt: w.caption || "Leesh, along the way" }),
+      w.caption ? el("p", { text: w.caption }) : null,
+      el("button", { type: "button", class: "btn ghost", text: "close" })
+    ]);
+    document.body.appendChild(d);
+    var shut = function () { d.close(); };
+    $("button", d).addEventListener("click", shut);
+    d.addEventListener("click", function (e) { if (e.target === d) shut(); });
+    d.addEventListener("close", function () { d.remove(); });
+    if (d.showModal) d.showModal(); else d.setAttribute("open", "");
   }
 
   /* ---------- things drift up into place as you scroll ---------- */

@@ -13,6 +13,15 @@ window.LEESH = {
      Or upload it with any name and change the path below.             */
   photo: "img/leesh.jpg",
 
+  /* ---------- PHOTO WALL (about page) ----------
+     1. Upload your photos into the "img" folder.
+     2. Add one line per photo below, like:
+          { file: "img/wall-1.jpg", caption: "" },
+        caption is optional. Leave it "" for no words under the photo.
+     While this list is empty, the photo wall stays hidden.             */
+  wall: [
+  ],
+
   /* ---------- CONTACT ---------- */
   email: "elevatehervoicestudios@gmail.com",
 
