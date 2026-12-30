@@ -20,6 +20,11 @@ window.LEESH = {
         caption is optional. Leave it "" for no words under the photo.
      While this list is empty, the photo wall stays hidden.             */
   wall: [
+    { file: "img/wall-1.jpg", caption: "" },
+    { file: "img/wall-2.jpg", caption: "" },
+    { file: "img/wall-3.jpg", caption: "" },
+    { file: "img/wall-4.jpg", caption: "" },
+    { file: "img/wall-5.jpg", caption: "" }
   ],
 
   /* ---------- CONTACT ---------- */
