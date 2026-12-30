@@ -357,7 +357,7 @@ main { display: block; }
   background: conic-gradient(from 30deg, transparent 0 10%, rgba(255, 255, 255, .10) 14%, transparent 20% 60%, rgba(255, 255, 255, .07) 64%, transparent 70%);
 }
 .sleeve {
-  position: relative; flex: none; width: 104px; height: 104px; margin-right: 34px; cursor: pointer;
+  position: relative; flex: none; width: 104px; height: 104px; margin-right: 46px; cursor: pointer;
 }
 .sleeve .vinyl { left: 34%; }
 .sleeve .cover {
@@ -379,7 +379,7 @@ main { display: block; }
 }
 .track.is-missing .sleeve { cursor: default; }
 .tracks .track { gap: 1.3rem; }
-.release-play .sleeve { width: 88px; height: 88px; margin-right: 26px; }
+.release-play .sleeve { width: 88px; height: 88px; margin-right: 38px; }
 .release-play .sleeve .cover b { font-size: .92rem; }
 
 /* the EP cover, with its record */
@@ -392,7 +392,7 @@ main { display: block; }
 .card .mini-ep .vinyl { left: 32%; }
 .card .mini-ep .cover { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; text-align: center; padding: .6rem;
   background: radial-gradient(circle at 50% 42%, rgba(201, 164, 94, .2), transparent 55%), linear-gradient(165deg, var(--amethyst), var(--aubergine) 60%, var(--obsidian));
-  border: 1px solid var(--gold-line); font-family: var(--display); font-style: italic; font-size: 1rem; line-height: 1.05; }
+  border: 1px solid var(--gold-line); font-family: var(--display); font-style: italic; font-size: 1rem; line-height: 1.05; color: var(--ink); }
 .card .mini-ep .cover::after { content: ""; position: absolute; inset: 4px; border: 1px solid var(--gold-faint); }
 @media (max-width: 520px) { .card.has-sleeve { grid-template-columns: 1fr; } }
 
