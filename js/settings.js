@@ -23,7 +23,7 @@ window.LEESH = {
   wall: [
     { file: "img/wall-1.jpg", caption: "with Keke Palmer", alt: "Leesh with Keke Palmer" },
     { file: "img/wall-2.jpg", caption: "with Keke Palmer", alt: "Leesh with Keke Palmer" },
-    { file: "img/wall-3.jpg", caption: "American Idol", alt: "Leesh with a guest from American Idol" },
+    { file: "img/wall-3.jpg", caption: "with Michael Johns, American Idol Season 7", alt: "Leesh with Michael Johns, American Idol Season 7" },
     { file: "img/wall-4.jpg", caption: "American Idol", alt: "Leesh with a guest from American Idol" },
     { file: "img/wall-5.jpg", caption: "with Chris Brown", alt: "Leesh with Chris Brown" }
   ],
