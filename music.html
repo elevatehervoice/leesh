@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;1,6..96,400;1,6..96,500&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
   <header class="site-header">
@@ -48,10 +48,16 @@
 
         <hr class="chain">
 
-        <div class="card">
-          <p class="eyebrow">ep &middot; <span data-ep-status></span></p>
-          <h2 class="ep-name" data-ep-title></h2>
-          <div class="btn-row"><a class="btn ghost" href="ep.html">see the EP</a></div>
+        <div class="card has-sleeve">
+          <a class="mini-ep" href="ep.html" aria-hidden="true" tabindex="-1">
+            <span class="vinyl"></span>
+            <span class="cover" data-ep-title></span>
+          </a>
+          <div>
+            <p class="eyebrow">ep &middot; <span data-ep-status></span></p>
+            <h2 class="ep-name" data-ep-title></h2>
+            <div class="btn-row"><a class="btn ghost" href="ep.html">see the EP</a></div>
+          </div>
         </div>
 
       </div>

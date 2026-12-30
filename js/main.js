@@ -55,7 +55,7 @@
   }
 
   /* ---------- the player (lives at the bottom, stays while you browse) ---------- */
-  var audio = null, bar = null, currentFile = "", currentTitle = "", rows = [];
+  var audio = null, bar = null, currentFile = "", currentTitle = "", rows = [], sleeveCount = 0;
 
   function buildBar() {
     if (bar) return;
@@ -134,7 +134,16 @@
 
   function trackRow(song, n) {
     var btn = el("button", { class: "tbtn", type: "button", "aria-label": "play " + song.title }, [el("span", { class: "ico-play" })]);
+    /* the record sleeve: a square cover with a vinyl peeking out */
+    var COLORS = [["#3f1d5a", "#1a0b22"], ["#6e1426", "#2a0a14"], ["#1f3a4a", "#0d1820"], ["#5a3a14", "#21140a"]];
+    var pair = COLORS[sleeveCount++ % COLORS.length];
+    var sleeve = el("div", { class: "sleeve", "aria-hidden": "true", style: "--c1:" + pair[0] + ";--c2:" + pair[1] }, [
+      el("span", { class: "vinyl" }),
+      el("span", { class: "cover" }, [el("b", { text: song.title }), el("small", { text: "LEESH" })])
+    ]);
+    sleeve.addEventListener("click", function () { if (!btn.disabled) btn.click(); });
     var node = el("li", { class: "track" }, [
+      sleeve,
       btn,
       el("div", { class: "track-info" }, [
         el("div", { class: "track-title", text: song.title }),
@@ -162,7 +171,7 @@
 
   /* ---------- fill in a page from settings.js ---------- */
   function render(root) {
-    rows = [];
+    rows = []; sleeveCount = 0;
 
     $all("[data-photo]", root).forEach(function (img) { if (S.photo) img.src = S.photo; });
 
@@ -247,6 +256,49 @@
     });
 
     sync();
+    reveal(root);
+  }
+
+  /* ---------- things drift up into place as you scroll ---------- */
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var io = (!calm && "IntersectionObserver" in window) ? new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+  }, { rootMargin: "0px 0px -5% 0px", threshold: 0.06 }) : null;
+  function reveal(root) {
+    if (!io) return;
+    document.documentElement.classList.add("rv");
+    var list = $all("main .wrap > *, main .tracks > li, main .hero-name > *, main .release > *", root.tagName === "MAIN" ? root.parentNode : root);
+    list.forEach(function (n) {
+      if (n.classList.contains("reveal")) return;
+      n.classList.add("reveal");
+      n.style.transitionDelay = (Array.prototype.indexOf.call(n.parentNode.children, n) % 4) * 90 + "ms";
+      io.observe(n);
+    });
+  }
+
+  /* ---------- slow gold specks floating over the page ---------- */
+  if (!calm && window.requestAnimationFrame) {
+    var cv = document.createElement("canvas"); cv.id = "sparkle"; cv.setAttribute("aria-hidden", "true"); document.body.appendChild(cv);
+    var cx = cv.getContext("2d"), W = 0, H = 0, dots = [];
+    var make = function () { return { x: Math.random() * W, y: Math.random() * H, r: .6 + Math.random() * 1.7, vy: .08 + Math.random() * .22, sw: Math.random() * 6.28, tw: Math.random() * 6.28 }; };
+    var size = function () {
+      var dpr = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+      cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dots = []; for (var i = 0, n = W < 700 ? 16 : 30; i < n; i++) dots.push(make());
+    };
+    size(); window.addEventListener("resize", size);
+    (function frame() {
+      cx.clearRect(0, 0, W, H);
+      dots.forEach(function (d) {
+        d.y -= d.vy; d.sw += .01; d.tw += .03;
+        if (d.y < -10) { d.y = H + 10; d.x = Math.random() * W; }
+        var x = d.x + Math.sin(d.sw) * 14, a = .25 + .45 * (0.5 + 0.5 * Math.sin(d.tw));
+        var g = cx.createRadialGradient(x, d.y, 0, x, d.y, d.r * 4);
+        g.addColorStop(0, "rgba(236,213,159," + a + ")"); g.addColorStop(.35, "rgba(201,164,94," + (a * .5) + ")"); g.addColorStop(1, "rgba(201,164,94,0)");
+        cx.fillStyle = g; cx.beginPath(); cx.arc(x, d.y, d.r * 4, 0, 6.283); cx.fill();
+      });
+      requestAnimationFrame(frame);
+    })();
   }
 
   /* ---------- song and videos take turns ----------
