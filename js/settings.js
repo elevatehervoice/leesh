@@ -18,13 +18,14 @@ window.LEESH = {
      2. Add one line per photo below, like:
           { file: "img/wall-1.jpg", caption: "" },
         caption is optional. Leave it "" for no words under the photo.
+        alt is optional: words read aloud for people who can't see it.
      While this list is empty, the photo wall stays hidden.             */
   wall: [
-    { file: "img/wall-1.jpg", caption: "" },
-    { file: "img/wall-2.jpg", caption: "" },
-    { file: "img/wall-3.jpg", caption: "" },
-    { file: "img/wall-4.jpg", caption: "" },
-    { file: "img/wall-5.jpg", caption: "" }
+    { file: "img/wall-1.jpg", caption: "with Keke Palmer", alt: "Leesh with Keke Palmer" },
+    { file: "img/wall-2.jpg", caption: "with Keke Palmer", alt: "Leesh with Keke Palmer" },
+    { file: "img/wall-3.jpg", caption: "American Idol", alt: "Leesh with a guest from American Idol" },
+    { file: "img/wall-4.jpg", caption: "American Idol", alt: "Leesh with a guest from American Idol" },
+    { file: "img/wall-5.jpg", caption: "with Chris Brown", alt: "Leesh with Chris Brown" }
   ],
 
   /* ---------- CONTACT ---------- */

@@ -195,7 +195,7 @@
     if (wallBox && wall && shots.length) {
       wall.innerHTML = "";
       shots.forEach(function (w, i) {
-        var img = el("img", { src: w.file, alt: w.caption || "Leesh with a guest", loading: "lazy" });
+        var img = el("img", { src: w.file, alt: w.alt || w.caption || "Leesh with a guest", loading: "lazy" });
         var fig = el("figure", { class: "snap", style: "--tilt:" + ((i % 2 ? 1 : -1) * (1.2 + (i % 3) * .7)) + "deg" }, [
           el("button", { type: "button", class: "snap-open", "aria-label": "see this photo bigger" + (w.caption ? ": " + w.caption : "") }, [img]),
           w.caption ? el("figcaption", { text: w.caption }) : null
@@ -279,7 +279,7 @@
   /* ---------- a photo, bigger ---------- */
   function openPhoto(w) {
     var d = el("dialog", { class: "photo-big", "aria-label": w.caption || "photo" }, [
-      el("img", { src: w.file, alt: w.caption || "Leesh with a guest" }),
+      el("img", { src: w.file, alt: w.alt || w.caption || "Leesh with a guest" }),
       w.caption ? el("p", { text: w.caption }) : null,
       el("button", { type: "button", class: "btn ghost", text: "close" })
     ]);
